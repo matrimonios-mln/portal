@@ -142,6 +142,32 @@
       background: transparent; border: none; cursor: pointer; font-size: 17px;
       padding: 4px; color: var(--muted); line-height: 1;
     }
+
+    .frame-outer.wide-mode {
+      max-width: 1240px; padding: 22px; background: rgba(15, 20, 25, 0.72);
+    }
+    .frame-outer.wide-mode .header { display: none; }
+    .dash-shell { display: flex; flex-direction: column; gap: 16px; }
+    .dash-sidebar {
+      background: #112a36; color: #fff; border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .dash-brand { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 700; color: #dfc084; margin-bottom: 4px; }
+    .dash-role { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,0.65); margin-bottom: 10px; }
+    .side-btn {
+      width: 100%; text-align: left; padding: 11px 13px; border: none; border-radius: 10px;
+      background: rgba(255,255,255,0.06); color: #e2e8f0; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all .15s ease;
+    }
+    .side-btn:hover { background: rgba(201,161,93,0.2); color: #fff; }
+    .side-btn.active { background: #c9a15d; color: #112a36; }
+    .dash-main { flex: 1; min-width: 0; }
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 900px) {
+      .dash-shell { flex-direction: row; align-items: flex-start; }
+      .dash-sidebar { width: 255px; flex-shrink: 0; position: sticky; top: 20px; min-height: 460px; }
+      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+    }
     .hidden { display: none; }
     .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e6f4ea; color: var(--ok); }
     .group-box { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
@@ -226,7 +252,7 @@
           <label>Contraseña</label>
           <div class="pass-wrap">
             <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="current-password">
-            <button type="button" class="eye-btn" onclick="toggleEye('login-pass', this)" title="Ver/Ocultar">👁️</button>
+            <button type="button" class="eye-btn" onclick="toggleEye('login-pass', this)" title="Ver/Ocultar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <div id="login-error" style="color:var(--wine); font-size:13px; font-weight:600; margin:-4px 0 10px; display:none;"></div>
           <button id="btn-reset-pass" type="button" onclick="solicitarReset()" class="btn btn-outline btn-sm hidden" style="margin-bottom:10px; border-color:var(--wine); color:var(--wine);">🔑 Solicitar Reseteo</button>
@@ -241,17 +267,17 @@
           <label>1. Clave temporal (Inserte Mision2027)</label>
           <div class="pass-wrap">
             <input type="password" id="tmp-pass" placeholder="Mision2027">
-            <button type="button" class="eye-btn" onclick="toggleEye('tmp-pass', this)">👁️</button>
+            <button type="button" class="eye-btn" onclick="toggleEye('tmp-pass', this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <label>2. Nueva Contraseña</label>
           <div class="pass-wrap">
             <input type="password" id="new-pass-1" placeholder="Mínimo 6 caracteres">
-            <button type="button" class="eye-btn" onclick="toggleEye('new-pass-1', this)">👁️</button>
+            <button type="button" class="eye-btn" onclick="toggleEye('new-pass-1', this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <label>3. Confirmar Nueva Contraseña</label>
           <div class="pass-wrap">
             <input type="password" id="new-pass-2" placeholder="Repite la contraseña">
-            <button type="button" class="eye-btn" onclick="toggleEye('new-pass-2', this)">👁️</button>
+            <button type="button" class="eye-btn" onclick="toggleEye('new-pass-2', this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <button onclick="actualizarCon3Cajas()" class="btn btn-primary">💾 Actualizar Contraseña</button>
         </div>
@@ -265,55 +291,67 @@
       <button onclick="showView('view-home')" class="btn btn-outline" style="margin-top:10px;">← Volver al Portal</button>
     </div>
 
-    <!-- PANEL MATRIMONIO FRANCO (CON PESTAÑA SOLICITUDES + SOPORTE Y USUARIOS) -->
-    <div id="view-admin" class="card hidden">
-      <h3 style="margin-top:0; color:var(--primary);">Panel Matrimonio Franco</h3>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="setAdminTab('solicitudes', this)">📋 Solicitudes</button>
-        <button class="tab-btn" onclick="setAdminTab('soporte', this)">🛠️ Soporte y Usuarios</button>
+    <!-- PANEL MATRIMONIO FRANCO (AMPLIO EN PC + RESPONSIVO MÓVIL) -->
+    <div id="view-admin" class="card hidden" style="padding:16px;">
+      <div class="dash-shell">
+        <aside class="dash-sidebar">
+          <div class="dash-brand">Matrimonio Franco</div>
+          <div class="dash-role">Administración • Misión Lima Norte</div>
+          <button class="side-btn active" onclick="setAdminTab('solicitudes', this)">📋 Solicitudes</button>
+          <button class="side-btn" onclick="setAdminTab('soporte', this)">🛠️ Soporte y Usuarios</button>
+          <div style="flex:1;"></div>
+          <button onclick="cerrarSesion()" class="side-btn" style="background:rgba(255,255,255,0.1); margin-top:12px;">← Cerrar Sesión</button>
+        </aside>
+        <main class="dash-main">
+          <div id="admin-tab-solicitudes">
+            <input type="text" id="admin-filter" oninput="renderAdmin()" placeholder="Filtrar por pareja, ticket o estaca...">
+            <div id="admin-list" class="cards-grid"></div>
+          </div>
+          <div id="admin-tab-soporte" class="hidden">
+            <div class="cards-grid">
+              <div class="group-box" style="margin-top:0;">
+                <div class="group-title">➕ Agregar Nuevo Usuario (Clave inicial: Mision2027)</div>
+                <label>Usuario (sin espacios)</label>
+                <input type="text" id="sup-user" placeholder="Ej: hna.lopez">
+                <label>Nombre Completo</label>
+                <input type="text" id="sup-nombre" placeholder="Ej: Hermana López">
+                <label>Rol</label>
+                <select id="sup-rol">
+                  <option value="COORDINACION">Coordinación (Panel Hna. Bodtcher)</option>
+                  <option value="ADMIN">Administrador (Panel Matrimonio Franco)</option>
+                </select>
+                <label>Correo (para notificaciones de reseteo)</label>
+                <input type="email" id="sup-correo" placeholder="correo@ejemplo.com">
+                <button onclick="crearUsuarioSoporte()" class="btn btn-primary btn-sm">➕ Crear Usuario</button>
+              </div>
+              <div class="group-box" style="margin-top:0;">
+                <div class="group-title">👥 Usuarios Registrados</div>
+                <div id="soporte-users-list">Cargando...</div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
-      <div id="admin-tab-solicitudes">
-        <input type="text" id="admin-filter" oninput="renderAdmin()" placeholder="Filtrar por pareja, ticket o estaca...">
-        <div id="admin-list"></div>
-      </div>
-      <div id="admin-tab-soporte" class="hidden">
-        <div class="group-box" style="margin-bottom:12px;">
-          <div class="group-title">➕ Agregar Nuevo Usuario (Clave inicial: Mision2027)</div>
-          <label>Usuario (sin espacios)</label>
-          <input type="text" id="sup-user" placeholder="Ej: hna.lopez">
-          <label>Nombre Completo</label>
-          <input type="text" id="sup-nombre" placeholder="Ej: Hermana López">
-          <label>Rol</label>
-          <select id="sup-rol">
-            <option value="COORDINACION">Coordinación (Panel Hna. Bodtcher)</option>
-            <option value="ADMIN">Administrador (Panel Matrimonio Franco)</option>
-          </select>
-          <label>Correo (para notificaciones de reseteo)</label>
-          <input type="email" id="sup-correo" placeholder="correo@ejemplo.com">
-          <button onclick="crearUsuarioSoporte()" class="btn btn-primary btn-sm">➕ Crear Usuario</button>
-        </div>
-        <div class="group-box">
-          <div class="group-title">👥 Usuarios Registrados</div>
-          <div id="soporte-users-list">Cargando...</div>
-        </div>
-      </div>
-      <button onclick="cerrarSesion()" class="btn btn-outline" style="margin-top:10px;">← Cerrar Sesión</button>
     </div>
 
-    <!-- PANEL COORDINACIÓN (HERMANA BODTCHER) -->
-    <div id="view-bodtcher" class="card hidden">
-      <h3 style="margin-top:0; color:var(--primary);">Panel de Coordinación</h3>
-      <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
-        <button onclick="descargarReporteCSV()" class="btn btn-outline btn-sm" style="margin:0;">⬇️ Descargar Excel (CSV)</button>
+    <!-- PANEL COORDINACIÓN (AMPLIO EN PC + RESPONSIVO MÓVIL) -->
+    <div id="view-bodtcher" class="card hidden" style="padding:16px;">
+      <div class="dash-shell">
+        <aside class="dash-sidebar">
+          <div class="dash-brand">Coordinación MLN</div>
+          <div class="dash-role">Panel Ejecutivo • Hna. Bodtcher</div>
+          <button class="side-btn active" onclick="setBodTab('EN_COLA', this)">📥 En Cola (<span id="cnt-cola">0</span>)</button>
+          <button class="side-btn" onclick="setBodTab('EN_FILTRO', this)">🔍 En Filtro (<span id="cnt-filtro">0</span>)</button>
+          <button class="side-btn" onclick="setBodTab('ENVIADAS', this)">🚀 Enviadas (<span id="cnt-env">0</span>)</button>
+          <button onclick="descargarReporteCSV()" class="side-btn" style="background:rgba(201,161,93,0.18); color:#dfc084; margin-top:6px;">⬇️ Descargar Excel (CSV)</button>
+          <div style="flex:1;"></div>
+          <button onclick="cerrarSesion()" class="side-btn" style="background:rgba(255,255,255,0.1); margin-top:12px;">← Cerrar Sesión</button>
+        </aside>
+        <main class="dash-main">
+          <div id="bod-dashboard" style="margin-bottom:14px;"></div>
+          <div id="bod-list" class="cards-grid"></div>
+        </main>
       </div>
-      <div id="bod-dashboard" style="margin-bottom:14px;"></div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="setBodTab('EN_COLA', this)">En Cola (<span id="cnt-cola">0</span>)</button>
-        <button class="tab-btn" onclick="setBodTab('EN_FILTRO', this)">En Filtro (<span id="cnt-filtro">0</span>)</button>
-        <button class="tab-btn" onclick="setBodTab('ENVIADAS', this)">Enviadas (<span id="cnt-env">0</span>)</button>
-      </div>
-      <div id="bod-list"></div>
-      <button onclick="cerrarSesion()" class="btn btn-outline" style="margin-top:10px;">← Cerrar Sesión</button>
     </div>
 
     <!-- MODAL DE CONFIRMACIÓN Y FECHA DE MATRIMONIO -->
@@ -410,11 +448,13 @@
       document.getElementById('login-reset-sent').classList.add('hidden');
       showView('view-login');
     }
+    const SVG_EYE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const SVG_EYE_OFF = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
     function toggleEye(id, btn) {
       const inp = document.getElementById(id);
       const isPwd = inp.type === 'password';
       inp.type = isPwd ? 'text' : 'password';
-      btn.textContent = isPwd ? '🙈' : '👁️';
+      btn.innerHTML = isPwd ? SVG_EYE_OFF : SVG_EYE;
     }
     function cerrarSesion() {
       sessionToken = ''; bodToken = ''; tempChangeToken = '';
@@ -428,6 +468,11 @@
       });
       const target = document.getElementById(id);
       if (target) target.classList.remove('hidden');
+      const frame = document.querySelector('.frame-outer');
+      const topMenu = document.querySelector('.top-menu-wrap');
+      const esDash = (id === 'view-admin' || id === 'view-bodtcher');
+      if (frame) frame.classList.toggle('wide-mode', esDash);
+      if (topMenu) topMenu.classList.toggle('hidden', esDash);
     }
 
     function svgCirculo(pct, color) {
@@ -588,7 +633,7 @@
     }
 
     function setAdminTab(tab, btn) {
-      document.querySelectorAll('#view-admin .tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#view-admin .side-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('admin-tab-solicitudes').classList.toggle('hidden', tab !== 'solicitudes');
       document.getElementById('admin-tab-soporte').classList.toggle('hidden', tab !== 'soporte');
@@ -808,7 +853,7 @@
 
     function setBodTab(tab, btn) {
       bodTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#view-bodtcher .side-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       renderBodtcher();
     }
