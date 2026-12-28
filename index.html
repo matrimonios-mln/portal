@@ -6,6 +6,7 @@
   <title>Matrimonios Virtuales — Misión Lima Norte</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <style>
     :root {
       --bg: #0f171a; --card: #ffffff; --primary: #112a36; --accent: #c9a15d;
@@ -247,9 +248,9 @@
     <div id="view-lookup" class="card hidden">
       <h3 style="margin-top:0; color:var(--primary);">Consultar Estado</h3>
       <label>N° de Ticket</label>
-      <input type="text" id="lookup-ticket" placeholder="Ej: MLN-2026-001">
+      <input type="text" id="lookup-ticket" placeholder="Ej: MLN-2026-001" onkeydown="if(event.key==='Enter')buscar()">
       <label>Correo Oficial o de Respaldo de la Pareja</label>
-      <input type="email" id="lookup-correo" placeholder="correo@ejemplo.com">
+      <input type="email" id="lookup-correo" placeholder="correo@ejemplo.com" onkeydown="if(event.key==='Enter')buscar()">
       <button onclick="buscar()" class="btn btn-primary">Buscar Solicitud</button>
       <button onclick="showView('view-home')" class="btn btn-outline">← Volver</button>
       <div id="lookup-result" style="margin-top:14px;"></div>
@@ -260,11 +261,11 @@
       <h3 style="margin-top:0; color:var(--primary);">Acceso Coordinación</h3>
       <div id="login-form-box">
         <label>Usuario</label>
-        <input type="text" id="login-user" placeholder="Usuario" autocomplete="username" onblur="chequearUsuarioReset()">
+        <input type="text" id="login-user" placeholder="Usuario" autocomplete="username" onblur="chequearUsuarioReset()" onkeydown="if(event.key==='Enter')iniciarSesion()">
         <div id="login-normal-box">
           <label>Contraseña</label>
           <div class="pass-wrap">
-            <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="current-password">
+            <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')iniciarSesion()">
             <button type="button" class="eye-btn" onclick="toggleEye('login-pass', this)" title="Ver/Ocultar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <div id="login-error" style="color:var(--wine); font-size:13px; font-weight:600; margin:-4px 0 10px; display:none;"></div>
@@ -279,17 +280,17 @@
           </div>
           <label>1. Clave temporal (Inserte Mision2027)</label>
           <div class="pass-wrap">
-            <input type="password" id="tmp-pass" placeholder="Mision2027">
+            <input type="password" id="tmp-pass" placeholder="Mision2027" onkeydown="if(event.key==='Enter')actualizarCon3Cajas()">
             <button type="button" class="eye-btn" onclick="toggleEye('tmp-pass', this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <label>2. Nueva Contraseña</label>
           <div class="pass-wrap">
-            <input type="password" id="new-pass-1" placeholder="Mínimo 6 caracteres">
+            <input type="password" id="new-pass-1" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter')actualizarCon3Cajas()">
             <button type="button" class="eye-btn" onclick="toggleEye('new-pass-1', this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <label>3. Confirmar Nueva Contraseña</label>
           <div class="pass-wrap">
-            <input type="password" id="new-pass-2" placeholder="Repite la contraseña">
+            <input type="password" id="new-pass-2" placeholder="Repite la contraseña" onkeydown="if(event.key==='Enter')actualizarCon3Cajas()">
             <button type="button" class="eye-btn" onclick="toggleEye('new-pass-2', this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <button onclick="actualizarCon3Cajas()" class="btn btn-primary">💾 Actualizar Contraseña</button>
@@ -332,8 +333,8 @@
                 <input type="text" id="sup-nombre" placeholder="Ej: Hermana López">
                 <label>Rol</label>
                 <select id="sup-rol">
-                  <option value="COORDINACION">Coordinación (Panel Hna. Bodtcher)</option>
-                  <option value="ADMIN">Administrador (Panel Matrimonio Franco)</option>
+                  <option value="COORDINACION">Coordinación</option>
+                  <option value="ADMIN">Administrador</option>
                 </select>
                 <label>Correo (para notificaciones de reseteo)</label>
                 <input type="email" id="sup-correo" placeholder="correo@ejemplo.com">
@@ -359,7 +360,7 @@
           <button class="side-btn" onclick="setBodTab('EN_FILTRO', this)">🔍 En Filtro (<span id="cnt-filtro">0</span>)</button>
           <button class="side-btn" onclick="setBodTab('ENVIADAS', this)">🚀 Enviadas (<span id="cnt-env">0</span>)</button>
           <button class="side-btn" onclick="setBodTab('CALENDARIO', this)">📅 Calendario</button>
-          <button onclick="descargarReporteCSV()" class="side-btn" style="background:rgba(201,161,93,0.18); color:#dfc084; margin-top:6px;">⬇️ Descargar Excel (CSV)</button>
+          <button onclick="descargarReporteCSV()" class="side-btn" style="background:rgba(201,161,93,0.18); color:#dfc084; margin-top:6px;">⬇️ Descargar Excel (.xlsx)</button>
           <div style="flex:1;"></div>
           <button onclick="cerrarSesion()" class="side-btn" style="background:rgba(255,255,255,0.1); margin-top:12px;">← Cerrar Sesión</button>
         </aside>
@@ -1005,18 +1006,70 @@
 
     function descargarReporteCSV() {
       if (!bodData || !bodData.length) { toast('No hay datos para exportar.'); return; }
-      const cols = ['Fecha_Ingreso','Ticket','Estaca','Barrio','Novio','Novia','Misioneros','Obispo','Fecha_Bautismal','Modalidad','Contacto_Siempre','Aprobado_Utah','Fecha_Matrimonio','Estado_General','Tiempo_Transcurrido'];
-      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const cols = ['Fecha Ingreso','Ticket','Estaca','Barrio','Novio','Novia','Misioneros','Obispo','Fecha Bautismal','Modalidad','Contacto Siempre','Aprobado Utah','Fecha Matrimonio','Estado General','Tiempo'];
       const filas = bodData.map(x => [
         x.fechaIngreso, x.ticket, x.estaca, x.barrio, x.novio, x.novia, x.misioneros, x.obispo,
         x.fechaBautismal, x.modalidad, x.checkContactoSiempre?'Sí':'No', x.checkUtah?'Sí':'No',
-        x.fechaMatrimonio, x.estadoGeneral, x.transcurrido
-      ].map(esc).join(','));
-      const csv = '\uFEFF' + cols.join(',') + '\n' + filas.join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'Reporte_Matrimonios_MLN.csv';
-      a.click();
+        x.fechaMatrimonio || '—', x.estadoGeneral, x.transcurrido
+      ]);
+
+      if (typeof XLSX === 'undefined') {
+        const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+        const csv = '\uFEFF' + cols.join(';') + '\n' + filas.map(r => r.map(esc).join(';')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = 'Reporte_Matrimonios_MLN.csv';
+        a.click();
+        return;
+      }
+
+      const wsData = [
+        ['MISIÓN PERÚ LIMA NORTE — REPORTE DE MATRIMONIOS VIRTUALES'],
+        cols,
+        ...filas
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: cols.length - 1 } }];
+
+      const borde = { top:{style:'thin',color:{rgb:'CBD2D9'}}, bottom:{style:'thin',color:{rgb:'CBD2D9'}}, left:{style:'thin',color:{rgb:'CBD2D9'}}, right:{style:'thin',color:{rgb:'CBD2D9'}} };
+      if (ws['A1']) ws['A1'].s = { font:{bold:true, sz:13, color:{rgb:'FFFFFF'}}, fill:{fgColor:{rgb:'112A36'}}, alignment:{horizontal:'center', vertical:'center'} };
+      for (let c = 0; c < cols.length; c++) {
+        const cell = ws[XLSX.utils.encode_cell({ r: 1, c })];
+        if (cell) cell.s = { font:{bold:true, sz:10.5, color:{rgb:'FFFFFF'}}, fill:{fgColor:{rgb:'143642'}}, alignment:{horizontal:'center', vertical:'center', wrapText:true}, border: borde };
+      }
+
+      const centrarCols = new Set([0, 1, 8, 10, 11, 12, 13, 14]);
+      for (let r = 2; r < wsData.length; r++) {
+        const est = String(wsData[r][13] || '').toLowerCase();
+        let bgEst = 'FFFFFF', fgEst = '1F2933';
+        if (est.includes('cola')) { bgEst = 'E0F2FE'; fgEst = '0369A1'; }
+        else if (est.includes('filtro')) { bgEst = 'FEF3C7'; fgEst = '92400E'; }
+        else if (est.includes('siempre')) { bgEst = 'FFEDD5'; fgEst = '9A3412'; }
+        else if (est.includes('aprobado') || est.includes('casad') || est.includes('bautiz')) { bgEst = 'DCFCE7'; fgEst = '166534'; }
+        else if (est.includes('observ') || est.includes('espera')) { bgEst = 'FEE2E2'; fgEst = '991B1B'; }
+
+        for (let c = 0; c < cols.length; c++) {
+          const cell = ws[XLSX.utils.encode_cell({ r, c })];
+          if (!cell) continue;
+          const esEstado = (c === 13);
+          cell.s = {
+            font: { sz: 10, bold: esEstado || c === 1, color: { rgb: esEstado ? fgEst : '1F2933' } },
+            fill: { fgColor: { rgb: esEstado ? bgEst : (r % 2 === 0 ? 'FFFFFF' : 'FAF9F6') } },
+            alignment: { horizontal: centrarCols.has(c) ? 'center' : 'left', vertical: 'center', wrapText: true },
+            border: borde
+          };
+        }
+      }
+
+      ws['!cols'] = cols.map((h, c) => {
+        const maxLen = Math.max(h.length, ...filas.map(f => String(f[c] || '').length));
+        return { wch: Math.min(40, Math.max(12, maxLen + 4)) };
+      });
+      ws['!rows'] = [{ hpt: 28 }, { hpt: 26 }, ...filas.map(() => ({ hpt: 22 }))];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Coordinacion_MLN');
+      XLSX.writeFile(wb, 'Reporte_Matrimonios_MLN.xlsx');
     }
 
     let calAnio = new Date().getFullYear(), calMes = new Date().getMonth();
