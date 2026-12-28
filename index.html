@@ -372,16 +372,16 @@
     <div id="view-bodtcher" class="card hidden" style="padding:16px;">
       <div class="dash-shell">
         <aside class="dash-sidebar">
-          <div class="dash-brand">Coordinación MLN</div>
-          <div class="dash-role">Panel Ejecutivo • Hna. Bodtcher</div>
-          <button class="side-btn active" onclick="setBodTab('EN_COLA', this)">📥 En Cola (<span id="cnt-cola">0</span>)</button>
-          <button class="side-btn" onclick="setBodTab('EN_FILTRO', this)">🔍 En Filtro (<span id="cnt-filtro">0</span>)</button>
-          <button class="side-btn" onclick="setBodTab('ENVIADAS', this)">🚀 Enviadas (<span id="cnt-env">0</span>)</button>
-          <button class="side-btn" onclick="setBodTab('ARCHIVADAS', this)">📦 Archivados (<span id="cnt-arch">0</span>)</button>
-          <button class="side-btn" onclick="setBodTab('CALENDARIO', this)">📅 Calendario</button>
-          <button onclick="descargarReporteCSV()" class="side-btn" style="background:rgba(201,161,93,0.18); color:#dfc084; margin-top:6px;">⬇️ Descargar Excel (.xlsx)</button>
+          <div class="dash-brand">MLN Coordination</div>
+          <div class="dash-role">Executive Panel • Sister Bodtcher</div>
+          <button class="side-btn active" onclick="setBodTab('EN_COLA', this)">📥 Queued (<span id="cnt-cola">0</span>)</button>
+          <button class="side-btn" onclick="setBodTab('EN_FILTRO', this)">🔍 In Screening (<span id="cnt-filtro">0</span>)</button>
+          <button class="side-btn" onclick="setBodTab('ENVIADAS', this)">🚀 Sent to Siempre (<span id="cnt-env">0</span>)</button>
+          <button class="side-btn" onclick="setBodTab('ARCHIVADAS', this)">📦 Archived (<span id="cnt-arch">0</span>)</button>
+          <button class="side-btn" onclick="setBodTab('CALENDARIO', this)">📅 Calendar</button>
+          <button onclick="descargarReporteCSV()" class="side-btn" style="background:rgba(201,161,93,0.18); color:#dfc084; margin-top:6px;">⬇️ Download Excel (.xlsx)</button>
           <div style="flex:1;"></div>
-          <button onclick="cerrarSesion()" class="side-btn" style="background:rgba(255,255,255,0.1); margin-top:12px;">← Cerrar Sesión</button>
+          <button onclick="cerrarSesion()" class="side-btn" style="background:rgba(255,255,255,0.1); margin-top:12px;">← Sign Out</button>
         </aside>
         <main class="dash-main">
           <div id="bod-dashboard" style="margin-bottom:14px;"></div>
@@ -401,16 +401,16 @@
     <!-- MODAL DE CONFIRMACIÓN Y FECHA DE MATRIMONIO -->
     <div id="bod-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999; align-items:center; justify-content:center; padding:16px;">
       <div class="card" style="max-width:440px; width:100%; margin:0; animation:fadeIn .15s ease;">
-        <h3 style="margin-top:0; color:var(--primary);">Confirmar Actualización</h3>
+        <h3 style="margin-top:0; color:var(--primary);">Confirm Update</h3>
         <p id="bod-modal-desc" style="font-size:13.5px; color:var(--text); line-height:1.45;"></p>
         <div id="bod-modal-fecha-box" class="hidden">
-          <label>Fecha de Matrimonio</label>
+          <label>Marriage Date</label>
           <input type="text" id="bod-modal-fecha" placeholder="Ej: 30/01/2027">
-          <button type="button" onclick="document.getElementById('bod-modal-fecha').value='Se comunicará a la brevedad'" class="btn btn-outline btn-sm" style="margin-top:-4px; margin-bottom:10px;">⏳ Se comunicará a la brevedad</button>
+          <button type="button" onclick="document.getElementById('bod-modal-fecha').value='Se comunicará a la brevedad'" class="btn btn-outline btn-sm" style="margin-top:-4px; margin-bottom:10px;">⏳ To be announced soon</button>
         </div>
         <div style="display:flex; gap:8px; margin-top:8px;">
-          <button onclick="confirmarGuardadoBod()" class="btn btn-primary" style="margin:0;">✅ Confirmar y Guardar</button>
-          <button onclick="cerrarBodModal()" class="btn btn-outline" style="margin:0;">Cancelar</button>
+          <button onclick="confirmarGuardadoBod()" class="btn btn-primary" style="margin:0;">✅ Confirm &amp; Save</button>
+          <button onclick="cerrarBodModal()" class="btn btn-outline" style="margin:0;">Cancel</button>
         </div>
       </div>
     </div>
@@ -976,20 +976,20 @@
           <div style="display:flex; align-items:center; gap:12px;">
             ${svgCirculo(pctCupo, '#b88b4a')}
             <div>
-              <div style="font-size:11px; text-transform:uppercase; color:var(--accent); font-weight:700;">Cupo del Mes</div>
+              <div style="font-size:11px; text-transform:uppercase; color:var(--accent); font-weight:700;">Monthly Capacity</div>
               <div style="font-size:18px; font-weight:700; color:var(--primary);">${bodMetrics.cupoMesActual} / ${bodMetrics.cupoMaximo}</div>
             </div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:11px; text-transform:uppercase; color:var(--muted); font-weight:700;">Tiempo Promedio</div>
+            <div style="font-size:11px; text-transform:uppercase; color:var(--muted); font-weight:700;">Avg. Response Time</div>
             <div style="font-size:18px; font-weight:700; color:var(--primary);">⏱️ ${bodMetrics.promedioTexto}</div>
           </div>
         </div>
         <div class="group-box" style="overflow-x:auto;">
-          <div class="group-title">Avance Mes a Mes</div>
+          <div class="group-title">Month-by-Month Progress</div>
           <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
-            <thead><tr style="border-bottom:1px solid var(--border); color:var(--muted);"><th align="left" style="padding:4px 8px;">Mes</th><th>Ingresos</th><th>Enviadas</th><th>Aprobadas</th></tr></thead>
-            <tbody>${filasMes || '<tr><td colspan="4" style="padding:6px;text-align:center;">Sin registros aún</td></tr>'}</tbody>
+            <thead><tr style="border-bottom:1px solid var(--border); color:var(--muted);"><th align="left" style="padding:4px 8px;">Month</th><th>Submitted</th><th>Sent</th><th>Approved</th></tr></thead>
+            <tbody>${filasMes || '<tr><td colspan="4" style="padding:6px;text-align:center;">No records yet</td></tr>'}</tbody>
           </table>
         </div>`;
     }
@@ -1014,7 +1014,7 @@
     function renderBodtcher() {
       const lista = bodData.filter(x => x.etapa === bodTab);
       const cont = document.getElementById('bod-list');
-      if (!lista.length) { cont.innerHTML = '<p style="color:var(--muted); text-align:center;">No hay parejas en esta etapa.</p>'; return; }
+      if (!lista.length) { cont.innerHTML = '<p style="color:var(--muted); text-align:center;">No couples in this stage.</p>'; return; }
       cont.innerHTML = lista.map(x => `
         <div class="card" style="padding:14px; background:#faf9f6;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
@@ -1036,7 +1036,7 @@
 
           <!-- Misioneros clicable para ver WhatsApp, Estaca y Barrio -->
           <div onclick="toggleDetalle('det-m-${x.fila}')" style="cursor:pointer; font-size:12.5px; color:var(--muted); margin-bottom:8px;">
-            👥 Misioneros: <b style="color:var(--text); text-decoration:underline dotted;">${x.misioneros} ▾</b> • Bautismo: ${x.fechaBautismal}
+            👥 Missionaries: <b style="color:var(--text); text-decoration:underline dotted;">${x.misioneros} ▾</b> • Baptism goal: ${x.fechaBautismal}
           </div>
           <div id="det-m-${x.fila}" class="hidden" style="background:#fff; padding:8px 10px; border-radius:8px; border:1px solid var(--border); margin-bottom:8px; font-size:12.5px;">
             <div>📍 <b>${x.estaca}</b> — ${x.barrio}</div>
@@ -1048,24 +1048,24 @@
 
           <!-- Filtros previos (solo lectura) -->
           <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
-            ${x.checkEspiritual?'✅':'⏳'} Espiritual &nbsp;|&nbsp; ${x.checkDocs?'✅':'⏳'} DNIs &nbsp;|&nbsp; ${x.checkTestigos?'✅':'⏳'} Testigos &nbsp;|&nbsp; ${x.checkSiempre?'✅':'⏳'} Enviado Siempre
+            ${x.checkEspiritual?'✅':'⏳'} Spiritual &nbsp;|&nbsp; ${x.checkDocs?'✅':'⏳'} IDs &nbsp;|&nbsp; ${x.checkTestigos?'✅':'⏳'} Witnesses &nbsp;|&nbsp; ${x.checkSiempre?'✅':'⏳'} Sent to Siempre
           </div>
 
           <!-- 3 Campos Editables (habilitados solo cuando ya está en ENVIADAS) -->
           ${x.etapa === 'ENVIADAS' ? `
           <div class="group-box" style="border-color:var(--accent); background:#fffdf7;">
-            <div class="group-title">Seguimiento Fundación Siempre / Utah</div>
-            <label class="check-row"><input type="checkbox" id="bc1-${x.fila}" ${x.checkContactoSiempre?'checked':''}> Fundación Siempre ya contactó</label>
-            <label class="check-row"><input type="checkbox" id="bc2-${x.fila}" ${x.checkUtah?'checked':''}> <b>Aprobado por Utah</b> (envía correos de confirmación)</label>
-            <label style="margin-top:6px;">Fecha de Matrimonio</label>
-            <input type="text" id="bfm-${x.fila}" value="${x.fechaMatrimonio}" placeholder="Ej: 30/01/2027 o Se comunicará a la brevedad" style="margin-bottom:6px;">
-            <button onclick="solicitarGuardarBod(${x.fila})" class="btn btn-gold btn-sm">💾 Guardar</button>
+            <div class="group-title">Siempre Foundation / Utah Tracking</div>
+            <label class="check-row"><input type="checkbox" id="bc1-${x.fila}" ${x.checkContactoSiempre?'checked':''}> Siempre Foundation contacted couple</label>
+            <label class="check-row"><input type="checkbox" id="bc2-${x.fila}" ${x.checkUtah?'checked':''}> <b>Approved by Utah</b> (sends confirmation emails)</label>
+            <label style="margin-top:6px;">Marriage Date</label>
+            <input type="text" id="bfm-${x.fila}" value="${x.fechaMatrimonio}" placeholder="e.g. 30/01/2027 or To be announced" style="margin-bottom:6px;">
+            <button onclick="solicitarGuardarBod(${x.fila})" class="btn btn-gold btn-sm">💾 Save</button>
           </div>` : `
           <div class="group-box" style="background:#f8f6f0; font-size:12px; color:var(--muted);">
-            ${x.archivado ? `📦 <b>Archivado (en reserva):</b> ${x.motivoArchivo || 'Sin motivo especificado'}` : '⏳ En validación previa. El seguimiento de Fundación Siempre / Utah se habilitará cuando pase a <b>Enviadas</b>.'}
+            ${x.archivado ? `📦 <b>Archived (internal note):</b> ${x.motivoArchivo || 'No reason specified'}` : '⏳ In pre-screening. Siempre / Utah tracking will unlock once moved to <b>Sent to Siempre</b>.'}
           </div>`}
           <div id="bod-wa-post-${x.fila}" class="${(x.checkUtah && tieneFechaReal(x.fechaMatrimonio)) ? '' : 'hidden'}" style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
-            <div style="font-size:11.5px; color:var(--ok); font-weight:600; margin-bottom:4px;">📲 Comunicar aprobación por WhatsApp:</div>
+            <div style="font-size:11.5px; color:var(--ok); font-weight:600; margin-bottom:4px;">📲 Notify approval via WhatsApp (Spanish):</div>
             ${x.waNovio ? `<a class="wa-link" target="_blank" href="${waAprobado(x, x.waNovio, 'Estimado hermano ' + x.novio)}">WA Novio</a>` : ''}
             ${x.waNovia ? `<a class="wa-link" target="_blank" href="${waAprobado(x, x.waNovia, 'Estimada hermana ' + x.novia)}">WA Novia</a>` : ''}
             ${x.waMisioneros ? `<a class="wa-link" target="_blank" href="${waAprobado(x, x.waMisioneros, 'Estimados misioneros (' + x.misioneros + ')')}">WA Misioneros</a>` : ''}
@@ -1097,10 +1097,10 @@
       document.getElementById('bod-modal-fecha').value = fechaActual;
 
       if (checkUtah) {
-        document.getElementById('bod-modal-desc').textContent = '¿Estás segura de confirmar la aprobación? Se enviará un correo comunicando la aprobación a la pareja, a los misioneros y al obispo (si registraron correo), y se avisará al Matrimonio Franco.';
+        document.getElementById('bod-modal-desc').textContent = 'Confirm Utah approval? Once a real marriage date is entered, confirmation emails will be sent to the couple, missionaries, and Bishop (if email provided), plus a summary to Elder & Sister Franco.';
         document.getElementById('bod-modal-fecha-box').classList.remove('hidden');
       } else {
-        document.getElementById('bod-modal-desc').textContent = '¿Confirmas guardar esta actualización? Se enviará un resumen al Matrimonio Franco.';
+        document.getElementById('bod-modal-desc').textContent = 'Confirm saving this update? A summary email will be sent to Elder & Sister Franco.';
         document.getElementById('bod-modal-fecha-box').classList.add('hidden');
       }
       document.getElementById('bod-modal').style.display = 'flex';
