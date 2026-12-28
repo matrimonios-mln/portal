@@ -168,6 +168,19 @@
       .dash-sidebar { width: 255px; flex-shrink: 0; position: sticky; top: 20px; min-height: 460px; }
       .cards-grid { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
     }
+
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .cal-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 700; color: var(--primary); text-transform: capitalize; }
+    .cal-legend { display: flex; gap: 12px; font-size: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 6px 0; text-transform: uppercase; }
+    .cal-day { min-height: 76px; background: #faf9f6; border: 1px solid var(--border); border-radius: 8px; padding: 4px; font-size: 11px; overflow: hidden; }
+    .cal-day.empty { background: transparent; border-color: transparent; }
+    .cal-num { font-weight: 700; color: var(--primary); margin-bottom: 3px; font-size: 11.5px; }
+    .cal-ev { display: block; width: 100%; text-align: left; border: none; border-radius: 5px; padding: 3px 5px; margin-bottom: 2px; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-ev-baut { background: #e0f2fe; color: #0369a1; border-left: 3px solid #0284c7; }
+    .cal-ev-boda { background: linear-gradient(135deg, #fef08a 0%, #fde047 100%); color: #713f12; border-left: 3px solid #b45309; box-shadow: 0 1px 4px rgba(180,83,9,0.2); }
+    @media (max-width: 640px) { .cal-day { min-height: 56px; padding: 2px; } .cal-ev { font-size: 9.5px; padding: 2px 3px; } }
     .hidden { display: none; }
     .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e6f4ea; color: var(--ok); }
     .group-box { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
@@ -298,6 +311,7 @@
           <div class="dash-brand">Matrimonio Franco</div>
           <div class="dash-role">Administración • Misión Lima Norte</div>
           <button class="side-btn active" onclick="setAdminTab('solicitudes', this)">📋 Solicitudes</button>
+          <button class="side-btn" onclick="setAdminTab('calendario', this)">📅 Calendario</button>
           <button class="side-btn" onclick="setAdminTab('soporte', this)">🛠️ Soporte y Usuarios</button>
           <div style="flex:1;"></div>
           <button onclick="cerrarSesion()" class="side-btn" style="background:rgba(255,255,255,0.1); margin-top:12px;">← Cerrar Sesión</button>
@@ -307,6 +321,7 @@
             <input type="text" id="admin-filter" oninput="renderAdmin()" placeholder="Filtrar por pareja, ticket o estaca...">
             <div id="admin-list" class="cards-grid"></div>
           </div>
+          <div id="admin-tab-calendario" class="hidden"><div id="cal-admin-box"></div></div>
           <div id="admin-tab-soporte" class="hidden">
             <div class="cards-grid">
               <div class="group-box" style="margin-top:0;">
@@ -343,6 +358,7 @@
           <button class="side-btn active" onclick="setBodTab('EN_COLA', this)">📥 En Cola (<span id="cnt-cola">0</span>)</button>
           <button class="side-btn" onclick="setBodTab('EN_FILTRO', this)">🔍 En Filtro (<span id="cnt-filtro">0</span>)</button>
           <button class="side-btn" onclick="setBodTab('ENVIADAS', this)">🚀 Enviadas (<span id="cnt-env">0</span>)</button>
+          <button class="side-btn" onclick="setBodTab('CALENDARIO', this)">📅 Calendario</button>
           <button onclick="descargarReporteCSV()" class="side-btn" style="background:rgba(201,161,93,0.18); color:#dfc084; margin-top:6px;">⬇️ Descargar Excel (CSV)</button>
           <div style="flex:1;"></div>
           <button onclick="cerrarSesion()" class="side-btn" style="background:rgba(255,255,255,0.1); margin-top:12px;">← Cerrar Sesión</button>
@@ -350,10 +366,18 @@
         <main class="dash-main">
           <div id="bod-dashboard" style="margin-bottom:14px;"></div>
           <div id="bod-list" class="cards-grid"></div>
+          <div id="bod-tab-calendario" class="hidden"><div id="cal-bod-box"></div></div>
         </main>
       </div>
     </div>
 
+    <!-- MODAL DETALLE DE EVENTO DE CALENDARIO -->
+    <div id="cal-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:1000; align-items:center; justify-content:center; padding:16px;">
+      <div class="card" style="max-width:440px; width:100%; margin:0;">
+        <div id="cal-modal-body"></div>
+        <button onclick="document.getElementById('cal-modal').style.display='none'" class="btn btn-outline" style="margin-top:12px;">Cerrar</button>
+      </div>
+    </div>
     <!-- MODAL DE CONFIRMACIÓN Y FECHA DE MATRIMONIO -->
     <div id="bod-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999; align-items:center; justify-content:center; padding:16px;">
       <div class="card" style="max-width:440px; width:100%; margin:0; animation:fadeIn .15s ease;">
@@ -636,7 +660,9 @@
       document.querySelectorAll('#view-admin .side-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('admin-tab-solicitudes').classList.toggle('hidden', tab !== 'solicitudes');
+      document.getElementById('admin-tab-calendario').classList.toggle('hidden', tab !== 'calendario');
       document.getElementById('admin-tab-soporte').classList.toggle('hidden', tab !== 'soporte');
+      if (tab === 'calendario') renderCalendario('cal-admin-box', adminData);
     }
 
     function cargarAdmin() {
@@ -855,7 +881,12 @@
       bodTab = tab;
       document.querySelectorAll('#view-bodtcher .side-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      renderBodtcher();
+      const esCal = (tab === 'CALENDARIO');
+      document.getElementById('bod-dashboard').classList.toggle('hidden', esCal);
+      document.getElementById('bod-list').classList.toggle('hidden', esCal);
+      document.getElementById('bod-tab-calendario').classList.toggle('hidden', !esCal);
+      if (esCal) renderCalendario('cal-bod-box', bodData);
+      else renderBodtcher();
     }
 
     function toggleDetalle(id) {
@@ -986,6 +1017,93 @@
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'Reporte_Matrimonios_MLN.csv';
       a.click();
+    }
+
+    let calAnio = new Date().getFullYear(), calMes = new Date().getMonth();
+    const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+    function parseFechaCal(str) {
+      if (!str) return null;
+      const s = String(str).trim();
+      let m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return { d: Number(m[1]), m: Number(m[2]) - 1, y: Number(m[3]), txt: `${m[1]}/${m[2]}/${m[3]}` };
+      m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return { d: Number(m[3]), m: Number(m[2]) - 1, y: Number(m[1]), txt: `${m[3]}/${m[2]}/${m[1]}` };
+      return null;
+    }
+
+    function moverMesCal(delta, boxId, esAdmin) {
+      calMes += delta;
+      if (calMes < 0) { calMes = 11; calAnio--; }
+      if (calMes > 11) { calMes = 0; calAnio++; }
+      renderCalendario(boxId, esAdmin ? adminData : bodData);
+    }
+
+    function verEventoCal(ticket, tipo, fechaTxt, esAdmin) {
+      const lista = esAdmin ? adminData : bodData;
+      const x = lista.find(item => item.ticket === ticket);
+      if (!x) return;
+      const esBoda = (tipo === 'BODA');
+      document.getElementById('cal-modal-body').innerHTML = `
+        <span class="status-pill" style="${esBoda ? 'background:#fef08a;color:#713f12;' : 'background:#e0f2fe;color:#0369a1;'}">${esBoda ? '💍 Matrimonio' : '💧 Bautismo Meta'} • ${fechaTxt}</span>
+        <h3 style="margin:8px 0 4px; color:var(--primary);">${x.novio} & ${x.novia}</h3>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+          <b>Ticket:</b> ${x.ticket} • <b>Estado:</b> ${x.estadoGeneral}<br>
+          <b>Unidad:</b> ${x.estaca} — ${x.barrio}<br>
+          <b>Misioneros:</b> ${x.misioneros || '—'} • <b>Obispo:</b> ${x.obispo || '—'}<br>
+          ${x.correoOficial ? `<b>Correo:</b> ${x.correoOficial}` : ''}
+        </div>
+        <div>
+          ${x.waNovio ? `<a class="wa-link" target="_blank" href="${x.waNovio}">WA Novio</a>` : ''}
+          ${x.waNovia ? `<a class="wa-link" target="_blank" href="${x.waNovia}">WA Novia</a>` : ''}
+          ${x.waMisioneros ? `<a class="wa-link" target="_blank" href="${x.waMisioneros}">WA Misioneros</a>` : ''}
+          ${x.waObispo ? `<a class="wa-link" target="_blank" href="${x.waObispo}">WA Obispo</a>` : ''}
+        </div>`;
+      document.getElementById('cal-modal').style.display = 'flex';
+    }
+
+    function renderCalendario(boxId, lista) {
+      const esAdmin = (boxId === 'cal-admin-box');
+      const primerDia = new Date(calAnio, calMes, 1).getDay();
+      const diasMes = new Date(calAnio, calMes + 1, 0).getDate();
+
+      const eventosPorDia = {};
+      (lista || []).forEach(x => {
+        const fb = parseFechaCal(x.fechaBautismal);
+        if (fb && fb.y === calAnio && fb.m === calMes) {
+          (eventosPorDia[fb.d] = eventosPorDia[fb.d] || []).push({ tipo: 'BAUT', ticket: x.ticket, pareja: `${x.novio.split(' ')[0]} & ${x.novia.split(' ')[0]}`, fecha: fb.txt });
+        }
+        const fm = parseFechaCal(x.fechaMatrimonio);
+        if (fm && fm.y === calAnio && fm.m === calMes) {
+          (eventosPorDia[fm.d] = eventosPorDia[fm.d] || []).push({ tipo: 'BODA', ticket: x.ticket, pareja: `${x.novio.split(' ')[0]} & ${x.novia.split(' ')[0]}`, fecha: fm.txt });
+        }
+      });
+
+      let celdas = '';
+      for (let i = 0; i < primerDia; i++) celdas += '<div class="cal-day empty"></div>';
+      for (let d = 1; d <= diasMes; d++) {
+        const evs = (eventosPorDia[d] || []).map(ev =>
+          `<button class="cal-ev ${ev.tipo === 'BODA' ? 'cal-ev-boda' : 'cal-ev-baut'}" onclick="verEventoCal('${ev.ticket}','${ev.tipo}','${ev.fecha}',${esAdmin})">${ev.tipo === 'BODA' ? '💍' : '💧'} ${ev.ticket}</button>`
+        ).join('');
+        celdas += `<div class="cal-day"><div class="cal-num">${d}</div>${evs}</div>`;
+      }
+
+      document.getElementById(boxId).innerHTML = `
+        <div class="group-box" style="margin-top:0;">
+          <div class="cal-head">
+            <button class="btn btn-outline btn-sm" style="margin:0;" onclick="moverMesCal(-1,'${boxId}',${esAdmin})">‹ Anterior</button>
+            <div class="cal-title">${MESES_ES[calMes]} ${calAnio}</div>
+            <button class="btn btn-outline btn-sm" style="margin:0;" onclick="moverMesCal(1,'${boxId}',${esAdmin})">Siguiente ›</button>
+          </div>
+          <div class="cal-legend">
+            <span><span class="cal-ev cal-ev-baut" style="display:inline;width:auto;">💧 Bautismo Meta</span></span>
+            <span><span class="cal-ev cal-ev-boda" style="display:inline;width:auto;">💍 Fecha de Matrimonio</span></span>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-dow">Dom</div><div class="cal-dow">Lun</div><div class="cal-dow">Mar</div><div class="cal-dow">Mié</div><div class="cal-dow">Jue</div><div class="cal-dow">Vie</div><div class="cal-dow">Sáb</div>
+            ${celdas}
+          </div>
+        </div>`;
     }
   </script>
 </body>
