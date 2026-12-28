@@ -182,6 +182,10 @@
     .cal-ev-baut { background: #e0f2fe; color: #0369a1; border-left: 3px solid #0284c7; }
     .cal-ev-boda { background: linear-gradient(135deg, #fef08a 0%, #fde047 100%); color: #713f12; border-left: 3px solid #b45309; box-shadow: 0 1px 4px rgba(180,83,9,0.2); }
     @media (max-width: 640px) { .cal-day { min-height: 56px; padding: 2px; } .cal-ev { font-size: 9.5px; padding: 2px 3px; } }
+
+    .mod-switch { display: flex; gap: 6px; margin: 6px 0 8px; }
+    .mod-opt { flex: 1; padding: 8px 6px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; color: var(--muted); transition: all .15s; }
+    .mod-opt.active { border-color: var(--primary); background: #e0f2fe; color: var(--primary); }
     .hidden { display: none; }
     .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e6f4ea; color: var(--ok); }
     .group-box { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
@@ -322,7 +326,10 @@
         <aside class="dash-sidebar">
           <div class="dash-brand">Matrimonio Franco</div>
           <div class="dash-role">Administración • Misión Lima Norte</div>
-          <button class="side-btn active" onclick="setAdminTab('solicitudes', this)">📋 Solicitudes</button>
+          <button class="side-btn active" onclick="setAdminTab('NUEVAS', this)">📥 Solicitudes (<span id="adm-cnt-nuevas">0</span>)</button>
+          <button class="side-btn" onclick="setAdminTab('EN_FILTRO', this)">🔍 En Filtro (<span id="adm-cnt-filtro">0</span>)</button>
+          <button class="side-btn" onclick="setAdminTab('ENVIADAS', this)">🚀 Enviadas (<span id="adm-cnt-env">0</span>)</button>
+          <button class="side-btn" onclick="setAdminTab('ARCHIVADAS', this)">📦 Archivados (<span id="adm-cnt-arch">0</span>)</button>
           <button class="side-btn" onclick="setAdminTab('calendario', this)">📅 Calendario</button>
           <button class="side-btn" onclick="setAdminTab('soporte', this)">🛠️ Soporte y Usuarios</button>
           <div style="flex:1;"></div>
@@ -330,7 +337,7 @@
         </aside>
         <main class="dash-main">
           <div id="admin-tab-solicitudes">
-            <input type="text" id="admin-filter" oninput="renderAdmin()" placeholder="Filtrar por pareja, ticket o estaca...">
+<input type="text" id="admin-filter" oninput="renderAdmin()" placeholder="Filtrar por pareja, ticket o estaca...">
             <div id="admin-list" class="cards-grid"></div>
           </div>
           <div id="admin-tab-calendario" class="hidden"><div id="cal-admin-box"></div></div>
@@ -370,6 +377,7 @@
           <button class="side-btn active" onclick="setBodTab('EN_COLA', this)">📥 En Cola (<span id="cnt-cola">0</span>)</button>
           <button class="side-btn" onclick="setBodTab('EN_FILTRO', this)">🔍 En Filtro (<span id="cnt-filtro">0</span>)</button>
           <button class="side-btn" onclick="setBodTab('ENVIADAS', this)">🚀 Enviadas (<span id="cnt-env">0</span>)</button>
+          <button class="side-btn" onclick="setBodTab('ARCHIVADAS', this)">📦 Archivados (<span id="cnt-arch">0</span>)</button>
           <button class="side-btn" onclick="setBodTab('CALENDARIO', this)">📅 Calendario</button>
           <button onclick="descargarReporteCSV()" class="side-btn" style="background:rgba(201,161,93,0.18); color:#dfc084; margin-top:6px;">⬇️ Descargar Excel (.xlsx)</button>
           <div style="flex:1;"></div>
@@ -698,19 +706,33 @@
       }
     }
 
+    let adminEtapa = 'NUEVAS';
+    function etapaDeAdmin(x) {
+      if (x.archivado) return 'ARCHIVADAS';
+      if (x.checkSiempre) return 'ENVIADAS';
+      if (x.checkEspiritual || x.checkDocs || x.checkTestigos || x.estadoGeneral === 'En Filtro') return 'EN_FILTRO';
+      return 'NUEVAS';
+    }
     function setAdminTab(tab, btn) {
       document.querySelectorAll('#view-admin .side-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      document.getElementById('admin-tab-solicitudes').classList.toggle('hidden', tab !== 'solicitudes');
+      const esLista = ['NUEVAS','EN_FILTRO','ENVIADAS','ARCHIVADAS'].includes(tab);
+      if (esLista) adminEtapa = tab;
+      document.getElementById('admin-tab-solicitudes').classList.toggle('hidden', !esLista);
       document.getElementById('admin-tab-calendario').classList.toggle('hidden', tab !== 'calendario');
       document.getElementById('admin-tab-soporte').classList.toggle('hidden', tab !== 'soporte');
       if (tab === 'calendario') renderCalendario('cal-admin-box', adminData);
+      else if (esLista) renderAdmin();
     }
 
     function cargarAdmin() {
       apiCall('obtenerSolicitudesAdmin', { token: sessionToken }).then(res => {
         if (!res.ok) { toast(res.mensaje); return; }
         adminData = res.lista;
+        document.getElementById('adm-cnt-nuevas').textContent = adminData.filter(x => etapaDeAdmin(x)==='NUEVAS').length;
+        document.getElementById('adm-cnt-filtro').textContent = adminData.filter(x => etapaDeAdmin(x)==='EN_FILTRO').length;
+        document.getElementById('adm-cnt-env').textContent = adminData.filter(x => etapaDeAdmin(x)==='ENVIADAS').length;
+        document.getElementById('adm-cnt-arch').textContent = adminData.filter(x => etapaDeAdmin(x)==='ARCHIVADAS').length;
         renderAdmin();
       }).catch(() => toast('Error de conexión'));
     }
@@ -765,7 +787,7 @@
     function renderAdmin() {
       const q = (document.getElementById('admin-filter').value || '').toLowerCase();
       const cont = document.getElementById('admin-list');
-      const filtrados = adminData.filter(x => (`${x.ticket} ${x.novio} ${x.novia} ${x.estaca} ${x.barrio}`).toLowerCase().includes(q));
+      const filtrados = adminData.filter(x => etapaDeAdmin(x) === adminEtapa && (`${x.ticket} ${x.novio} ${x.novia} ${x.estaca} ${x.barrio}`).toLowerCase().includes(q));
       cont.innerHTML = filtrados.map(x => `
         <div class="card" style="padding:14px; background:#faf9f6;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -788,15 +810,26 @@
 
           <div class="group-box">
             <div class="group-title">2. Requisitos Legales y Testigos</div>
-            ${x.testigosInfo ? `<div style="font-size:12px; color:var(--text); background:#f8f6f0; padding:7px 9px; border-radius:8px; margin-bottom:6px;">👥 <b>Testigos:</b> ${x.testigosInfo} ${renderWaTestigos(x.testigosInfo)}</div>` : ''}
+            ${(x.testigo1 || x.testigo2) ? `<div style="font-size:12px; color:var(--text); background:#f8f6f0; padding:7px 9px; border-radius:8px; margin-bottom:6px;">👥 <b>Testigos:</b><br>${x.testigo1 ? `• T1: ${x.testigo1} ${x.waTestigo1 ? `<a class="wa-link" target="_blank" href="${x.waTestigo1}">WA T1</a>` : ''}<br>` : ''}${x.testigo2 ? `• T2: ${x.testigo2} ${x.waTestigo2 ? `<a class="wa-link" target="_blank" href="${x.waTestigo2}">WA T2</a>` : ''}` : ''}</div>` : ''}
             <label class="check-row"><input type="checkbox" id="c2-${x.fila}" onchange="validarSecuencia(${x.fila})" ${x.checkDocs?'checked':''}> DNIs vigentes y Divorcio validados</label>
             <label class="check-row"><input type="checkbox" id="c3-${x.fila}" onchange="validarSecuencia(${x.fila})" ${x.checkTestigos?'checked':''}> 2 Testigos (>18) y Técnico validados</label>
           </div>
 
-          <div id="sec3-${x.fila}" class="group-box" style="border-color:var(--accent); ${(x.checkEspiritual && x.checkDocs && x.checkTestigos) ? '' : 'opacity:0.45; pointer-events:none;'}">
+          <div class="group-box">
+            <div class="group-title">2B. Entrevista y Modalidad Definitiva</div>
+            <input type="hidden" id="mod-${x.fila}" value="${x.modalidad || ''}">
+            <div style="font-size:12px; color:var(--muted);">Modalidad confirmada con la pareja:</div>
+            <div class="mod-switch">
+              <button type="button" id="m-hog-${x.fila}" class="mod-opt ${String(x.modalidad).includes('hogar') ? 'active' : ''}" onclick="setModalidad(${x.fila}, 'Ceremonia desde su propio hogar', this)">🏠 Hogar (Virtual)</button>
+              <button type="button" id="m-mis-${x.fila}" class="mod-opt ${String(x.modalidad).includes('Misión') || String(x.modalidad).includes('grupal') ? 'active' : ''}" onclick="setModalidad(${x.fila}, 'Ceremonia grupal Misión (Último sábado)', this)">⛪ Misión (Grupal)</button>
+            </div>
+            <label class="check-row"><input type="checkbox" id="cEnt-${x.fila}" onchange="validarSecuencia(${x.fila})" ${x.checkSiempre || (x.checkEspiritual && x.checkDocs && x.checkTestigos && (String(x.modalidad).includes("hogar") || String(x.modalidad).includes("Misión") || String(x.modalidad).includes("grupal"))) ? 'checked' : ''}> Se contactó a la pareja (Modalidad, Historia y ¿Por qué casarse?)</label>
+          </div>
+
+          <div id="sec3-${x.fila}" class="group-box" style="border-color:var(--accent); ${(x.checkEspiritual && x.checkDocs && x.checkTestigos && (String(x.modalidad).includes("hogar") || String(x.modalidad).includes("Misión") || String(x.modalidad).includes("grupal"))) ? '' : 'opacity:0.45; pointer-events:none;'}">
             <div class="group-title">3. Envío a la Fundación Siempre</div>
-            <div id="sec3-msg-${x.fila}" style="font-size:12px; color:${(x.checkEspiritual && x.checkDocs && x.checkTestigos) ? 'var(--ok)' : 'var(--muted)'}; margin-bottom:6px; font-weight:600;">
-              ${(x.checkEspiritual && x.checkDocs && x.checkTestigos)
+            <div id="sec3-msg-${x.fila}" style="font-size:12px; color:${(x.checkEspiritual && x.checkDocs && x.checkTestigos && (String(x.modalidad).includes("hogar") || String(x.modalidad).includes("Misión") || String(x.modalidad).includes("grupal"))) ? 'var(--ok)' : 'var(--muted)'}; margin-bottom:6px; font-weight:600;">
+              ${(x.checkEspiritual && x.checkDocs && x.checkTestigos && (String(x.modalidad).includes("hogar") || String(x.modalidad).includes("Misión") || String(x.modalidad).includes("grupal")))
                 ? '✅ ¡Filtros completos! Matrimonio Franco, es hora de llenar la aplicación en la Fundación Siempre:'
                 : '🔒 Completa todos los filtros (1 y 2) para habilitar el envío a la Fundación Siempre.'}
             </div>
@@ -812,29 +845,56 @@
           </div>
 
           <div class="group-box">
-            <div class="group-title">4. Seguimiento Post-Envío (Personal)</div>
-            <label class="check-row"><input type="checkbox" id="c6-${x.fila}" ${x.checkContactoSiempre?'checked':''}> Fundación Siempre ya contactó a la pareja</label>
-            <label class="check-row"><input type="checkbox" id="c5-${x.fila}" ${x.checkUtah?'checked':''}> Aprobado por Utah / Fundación Siempre</label>
-            <label style="margin-top:8px;">Estado General</label>
+            <label style="margin-top:2px;">Estado General</label>
             <select id="est-${x.fila}">
-              ${['En Cola','En Filtro','Listo para Siempre','En Fundación Siempre','Aprobado Utah','Casados','Bautizados','Observado','En Espera (Cupo)'].map(op =>
+              ${['En Cola','En Filtro','En Fundación Siempre','Aprobado Utah','Observado'].map(op =>
                 `<option value="${op}" ${x.estadoGeneral===op?'selected':''}>${op}</option>`).join('')}
             </select>
-            <label>Fecha Matrimonio Confirmada</label>
-            <input type="text" id="fm-${x.fila}" value="${x.fechaMatrimonio}" placeholder="Ej: 26/12/2026">
             <label>Observación Pública (visible para misioneros)</label>
-            <input type="text" id="obs-${x.fila}" value="${x.observacionPublica}" placeholder="Ej: Falta foto reverso DNI">
+            <input type="text" id="obs-${x.fila}" value="${x.observacionPublica}" placeholder="Ej: Falta foto reverso DNI" style="margin-bottom:2px;">
           </div>
 
-          <button onclick="guardar(${x.fila})" class="btn btn-primary btn-sm" style="margin-top:10px;">💾 Guardar y Sincronizar</button>
+          <div id="sec4-${x.fila}" class="group-box" style="${x.checkSiempre ? '' : 'opacity:0.45; pointer-events:none;'}">
+            <div class="group-title">4. Seguimiento Post-Envío (Fundación Siempre / Utah)</div>
+            ${x.checkSiempre ? '' : '<div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">🔒 Se habilita al guardar el envío a Fundación Siempre.</div>'}
+            <label class="check-row"><input type="checkbox" id="c6-${x.fila}" ${x.checkContactoSiempre?'checked':''}> Fundación Siempre ya contactó a la pareja</label>
+            <label class="check-row"><input type="checkbox" id="c5-${x.fila}" ${x.checkUtah?'checked':''}> Aprobado por Utah / Fundación Siempre</label>
+            <label style="margin-top:6px;">Fecha Matrimonio Confirmada</label>
+            <input type="text" id="fm-${x.fila}" value="${x.fechaMatrimonio}" placeholder="Ej: 30/01/2027" style="margin-bottom:4px;">
+            ${(x.checkUtah && tieneFechaReal(x.fechaMatrimonio)) ? `
+              <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+                <div style="font-size:11.5px; color:var(--ok); font-weight:600; margin-bottom:4px;">📲 Comunicar aprobación y fecha por WhatsApp:</div>
+                ${x.waNovio ? `<a class="wa-link" target="_blank" href="${waAprobado(x, x.waNovio, 'Estimado hermano ' + x.novio)}">WA Novio</a>` : ''}
+                ${x.waNovia ? `<a class="wa-link" target="_blank" href="${waAprobado(x, x.waNovia, 'Estimada hermana ' + x.novia)}">WA Novia</a>` : ''}
+                ${x.waMisioneros ? `<a class="wa-link" target="_blank" href="${waAprobado(x, x.waMisioneros, 'Estimados misioneros (' + x.misioneros + ')')}">WA Misioneros</a>` : ''}
+                ${x.waObispo ? `<a class="wa-link" target="_blank" href="${waAprobadoObispo(x)}">WA Obispo</a>` : ''}
+              </div>` : ''}
+          </div>
+
+          ${x.archivado && x.motivoArchivo ? `<div style="font-size:12px; color:#991b1b; background:#fee2e2; padding:6px 10px; border-radius:8px; margin-top:8px;"><b>Motivo de archivo (reserva):</b> ${x.motivoArchivo}</div>` : ''}
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button onclick="guardar(${x.fila})" class="btn btn-primary btn-sm" style="margin:0;">💾 Guardar y Sincronizar</button>
+            <button onclick="toggleArchivar(${x.fila}, ${!x.archivado})" class="btn btn-outline btn-sm" style="margin:0; border-color:#991b1b; color:#991b1b;">${x.archivado ? '♻️ Desarchivar' : '📦 Archivar'}</button>
+          </div>
         </div>
       `).join('');
     }
 
+    function setModalidad(fila, valor, btn) {
+      document.getElementById(`mod-${fila}`).value = valor;
+      document.getElementById(`m-hog-${fila}`).classList.remove('active');
+      document.getElementById(`m-mis-${fila}`).classList.remove('active');
+      btn.classList.add('active');
+      validarSecuencia(fila);
+    }
+
     function validarSecuencia(fila) {
+      const modVal = document.getElementById(`mod-${fila}`).value;
+      const modOk = modVal.includes('hogar') || modVal.includes('Misión') || modVal.includes('grupal');
       const ok = document.getElementById(`c1-${fila}`).checked &&
                  document.getElementById(`c2-${fila}`).checked &&
-                 document.getElementById(`c3-${fila}`).checked;
+                 document.getElementById(`c3-${fila}`).checked &&
+                 document.getElementById(`cEnt-${fila}`).checked && modOk;
       const box = document.getElementById(`sec3-${fila}`);
       const msg = document.getElementById(`sec3-msg-${fila}`);
       box.style.opacity = ok ? '1' : '0.45';
@@ -855,6 +915,19 @@
       return `${x.waMisioneros}?text=${encodeURIComponent(txt)}`;
     }
 
+    function toggleArchivar(fila, archivar) {
+      let motivo = '';
+      if (archivar) {
+        motivo = prompt('Ingresa el motivo reservado del archivo (ej: Falta regularizar divorcio / Sin respuesta):');
+        if (motivo === null) return;
+      }
+      toast(archivar ? 'Archivando...' : 'Restaurando...');
+      apiCall('archivarSolicitudAdmin', { token: sessionToken, fila: fila, archivar: archivar, motivo: motivo }).then(res => {
+        toast(res.mensaje);
+        cargarAdmin();
+      }).catch(() => toast('Error al archivar'));
+    }
+
     function guardar(fila) {
       const payload = {
         fila: fila,
@@ -864,6 +937,7 @@
         checkSiempre: document.getElementById(`c4-${fila}`).checked,
         checkUtah: document.getElementById(`c5-${fila}`).checked,
         checkContactoSiempre: document.getElementById(`c6-${fila}`).checked,
+        modalidad: document.getElementById(`mod-${fila}`).value,
         estadoGeneral: document.getElementById(`est-${fila}`).value,
         fechaMatrimonio: document.getElementById(`fm-${fila}`).value,
         observacionPublica: document.getElementById(`obs-${fila}`).value
@@ -885,6 +959,7 @@
         document.getElementById('cnt-cola').textContent = bodData.filter(x => x.etapa==='EN_COLA').length;
         document.getElementById('cnt-filtro').textContent = bodData.filter(x => x.etapa==='EN_FILTRO').length;
         document.getElementById('cnt-env').textContent = bodData.filter(x => x.etapa==='ENVIADAS').length;
+        document.getElementById('cnt-arch').textContent = bodData.filter(x => x.etapa==='ARCHIVADAS').length;
         renderBodDashboard();
         renderBodtcher();
       }).catch(() => toast('Error de conexión'));
@@ -987,9 +1062,9 @@
             <button onclick="solicitarGuardarBod(${x.fila})" class="btn btn-gold btn-sm">💾 Guardar</button>
           </div>` : `
           <div class="group-box" style="background:#f8f6f0; font-size:12px; color:var(--muted);">
-            ⏳ En validación previa. El seguimiento de Fundación Siempre / Utah se habilitará cuando pase a <b>Enviadas</b>.
+            ${x.archivado ? `📦 <b>Archivado (en reserva):</b> ${x.motivoArchivo || 'Sin motivo especificado'}` : '⏳ En validación previa. El seguimiento de Fundación Siempre / Utah se habilitará cuando pase a <b>Enviadas</b>.'}
           </div>`}
-          <div id="bod-wa-post-${x.fila}" class="${x.checkUtah ? '' : 'hidden'}" style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+          <div id="bod-wa-post-${x.fila}" class="${(x.checkUtah && tieneFechaReal(x.fechaMatrimonio)) ? '' : 'hidden'}" style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
             <div style="font-size:11.5px; color:var(--ok); font-weight:600; margin-bottom:4px;">📲 Comunicar aprobación por WhatsApp:</div>
             ${x.waNovio ? `<a class="wa-link" target="_blank" href="${waAprobado(x, x.waNovio, 'Estimado hermano ' + x.novio)}">WA Novio</a>` : ''}
             ${x.waNovia ? `<a class="wa-link" target="_blank" href="${waAprobado(x, x.waNovia, 'Estimada hermana ' + x.novia)}">WA Novia</a>` : ''}
@@ -1000,6 +1075,7 @@
       `).join('');
     }
 
+    function tieneFechaReal(f) { const s = String(f||'').trim().toLowerCase(); return Boolean(s) && !s.includes('brevedad') && !s.includes('confirmar'); }
     function waAprobado(x, url, saludo) {
       const f = x.fechaMatrimonio || 'se comunicará a la brevedad';
       const txt = `${saludo}, le saludamos de la Misión Perú Lima Norte para comunicarle con alegría que la Fundación Siempre ha aprobado su solicitud (${x.ticket}). Fecha de matrimonio: ${f}.`;
@@ -1051,10 +1127,11 @@
 
     function descargarReporteCSV() {
       if (!bodData || !bodData.length) { toast('No hay datos para exportar.'); return; }
-      const cols = ['Fecha Ingreso','Ticket','Estaca','Barrio','Novio','Novia','Misioneros','Obispo','Fecha Bautismal','Modalidad','Contacto Siempre','Aprobado Utah','Fecha Matrimonio','Estado General','Tiempo'];
+      const numDeWa = u => (String(u||'').match(/51(\d{9})/) || [,''])[1] || '—';
+      const cols = ['Fecha Ingreso','Ticket','Estaca','Barrio','Novio','Tel. Novio','Novia','Tel. Novia','Misioneros','Obispo','Fecha Bautismal','Modalidad','Contacto Siempre','Aprobado Utah','Fecha Matrimonio','Estado General','Tiempo'];
       const filas = bodData.map(x => [
-        x.fechaIngreso, x.ticket, x.estaca, x.barrio, x.novio, x.novia, x.misioneros, x.obispo,
-        x.fechaBautismal, x.modalidad, x.checkContactoSiempre?'Sí':'No', x.checkUtah?'Sí':'No',
+        x.fechaIngreso, x.ticket, x.estaca, x.barrio, x.novio, numDeWa(x.waNovio), x.novia, numDeWa(x.waNovia), x.misioneros, x.obispo,
+        x.fechaBautismal, x.modalidad, x.checkContactoSiempre?'Sí':'—', x.checkUtah?'Sí':'—',
         x.fechaMatrimonio || '—', x.estadoGeneral, x.transcurrido
       ]);
 
@@ -1083,9 +1160,9 @@
         if (cell) cell.s = { font:{bold:true, sz:10.5, color:{rgb:'FFFFFF'}}, fill:{fgColor:{rgb:'143642'}}, alignment:{horizontal:'center', vertical:'center', wrapText:true}, border: borde };
       }
 
-      const centrarCols = new Set([0, 1, 8, 10, 11, 12, 13, 14]);
+      const centrarCols = new Set([0, 1, 5, 7, 10, 12, 13, 14, 15, 16]);
       for (let r = 2; r < wsData.length; r++) {
-        const est = String(wsData[r][13] || '').toLowerCase();
+        const est = String(wsData[r][15] || '').toLowerCase();
         let bgEst = 'FFFFFF', fgEst = '1F2933';
         if (est.includes('cola')) { bgEst = 'E0F2FE'; fgEst = '0369A1'; }
         else if (est.includes('filtro')) { bgEst = 'FEF3C7'; fgEst = '92400E'; }
@@ -1096,7 +1173,7 @@
         for (let c = 0; c < cols.length; c++) {
           const cell = ws[XLSX.utils.encode_cell({ r, c })];
           if (!cell) continue;
-          const esEstado = (c === 13);
+          const esEstado = (c === 15);
           cell.s = {
             font: { sz: 10, bold: esEstado || c === 1, color: { rgb: esEstado ? fgEst : '1F2933' } },
             fill: { fgColor: { rgb: esEstado ? bgEst : (r % 2 === 0 ? 'FFFFFF' : 'FAF9F6') } },
